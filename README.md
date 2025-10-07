@@ -6,8 +6,8 @@ A modern Chrome extension for setting temporary reminders on browser tabs with n
 
 📸 Preview
 <div align="center">
-  <img src="/imageLight.png" alt="Light Mode" width="45%" />
-  <img src="/imageDark.png" alt="Dark Mode" width="45%" />
+  <img src="/public/imageLight.png" alt="Light Mode" width="45%" />
+  <img src="/public/imageDark.png" alt="Dark Mode" width="45%" />
 </div>
 
 ---
