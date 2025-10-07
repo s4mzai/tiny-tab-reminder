@@ -13,7 +13,7 @@ interface Reminder {
 
 function App() {
   const [message, setMessage] = useState('');
-  const [minutes, setMinutes] = useState('');
+  const [seconds, setSeconds] = useState('');
   const [activeReminders, setActiveReminders] = useState<Reminder[]>([]);
   const [currentTab, setCurrentTab] = useState<{ title: string; url: string } | null>(null);
   const [darkMode, setDarkMode] = useState(false);
@@ -33,7 +33,7 @@ function App() {
     getCurrentTab();
     loadActiveReminders();
 
-    const interval = setInterval(loadActiveReminders, 2000);
+    const interval = setInterval(loadActiveReminders, 1000);
     return () => clearInterval(interval);
   }, []);
 
@@ -67,20 +67,20 @@ function App() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const minutesValue = parseFloat(minutes);
+    const secondsValue = parseFloat(seconds);
 
     if (!message.trim()) {
       showNotification('error', 'Please enter a reminder message');
       return;
     }
 
-    if (isNaN(minutesValue) || minutesValue < 0.5) {
-      showNotification('error', 'Minimum time is 0.5 minutes (30 seconds)');
+    if (isNaN(secondsValue) || secondsValue < 30) {
+      showNotification('error', 'Minimum time is 30 seconds');
       return;
     }
 
-    if (minutesValue > 525600) {
-      showNotification('error', 'Maximum time is 1 year (525600 minutes)');
+    if (secondsValue > 31536000) {
+      showNotification('error', 'Maximum time is 1 year (31,536,000 seconds)');
       return;
     }
 
@@ -95,7 +95,7 @@ function App() {
 
     const reminderData = {
       alarmName,
-      delayInMinutes: minutesValue,
+      delayInMinutes: secondsValue / 60,
       message: message.trim(),
       tabInfo: currentTab
     };
@@ -105,9 +105,9 @@ function App() {
       (response) => {
         setIsLoading(false);
         if (response && response.success) {
-          showNotification('success', `Reminder set for ${minutesValue} minute${minutesValue !== 1 ? 's' : ''}`);
+          showNotification('success', `Reminder set for ${secondsValue} second${secondsValue !== 1 ? 's' : ''}`);
           setMessage('');
-          setMinutes('');
+          setSeconds('');
           loadActiveReminders();
         } else {
           showNotification('error', 'Failed to create reminder');
@@ -155,9 +155,8 @@ function App() {
 
 
   return (
-    <div className={`min-h-screen ${darkMode ? 'dark bg-black' : 'bg-gradient-to-br from-gray-50 to-gray-100'}`}>
-      <div className="">
-        <div className="w-full max-w-md mx-auto shadow-2xl bg-white dark:bg-black border border-gray-200 dark:border-gray-800 p-6 transition-all duration-300 backdrop-blur-sm">
+    <div className={`min-h-fit ${darkMode ? 'dark bg-black' : 'bg-gradient-to-br from-gray-50 to-gray-100'}`}>
+        <div className="w-full max-w-md mx-auto bg-white dark:bg-black border border-gray-200 dark:border-gray-800 p-6 transition-all duration-300 backdrop-blur-sm">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <div className="bg-transparent p-2.5 rounded-xl flex items-center justify-center">
@@ -224,24 +223,24 @@ function App() {
             </div>
 
             <div>
-              <label htmlFor="minutes" className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
-                Time (minutes)
+              <label htmlFor="seconds" className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
+                Time (seconds)
               </label>
               <div className="relative">
                 <Clock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
                 <input
-                  id="minutes"
+                  id="seconds"
                   type="number"
-                  step="0.1"
-                  min="0.5"
-                  value={minutes}
-                  onChange={(e) => setMinutes(e.target.value)}
-                  placeholder="0.5 (minimum)"
+                  step="1"
+                  min="30"
+                  value={seconds}
+                  onChange={(e) => setSeconds(e.target.value)}
+                  placeholder="30 (minimum)"
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-green-200 dark:border-green-700 bg-white dark:bg-black text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-transparent transition-all duration-200 shadow-sm"
                 />
               </div>
               <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                Minimum: 0.5 minutes (30 seconds)
+                Minimum: 30 seconds
               </p>
             </div>
 
@@ -297,7 +296,6 @@ function App() {
             </p>
           </div>
         </div>
-      </div>
     </div>
   );
 }
